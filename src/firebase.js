@@ -116,3 +116,28 @@ export const checkTripCodeExists = (tripCode) => {
     }, { onlyOnce: true });
   });
 };
+
+// ============================================================================
+// MANDALAS DE OBJETIVOS
+// ============================================================================
+// Van en un nodo aparte de la familia a propósito: saveFamilyData reescribe la
+// familia completa, y un dispositivo con una versión vieja los borraría.
+
+const mandalaRoot = (familyCode) => `families/${familyCode}__mandalas`;
+
+export const subscribeMandalas = (familyCode, onUpdate, onError) => (
+  onValue(ref(db, mandalaRoot(familyCode)), (snapshot) => onUpdate(snapshot.val()), (error) => {
+    console.error('Error leyendo mandalas en Firebase:', error);
+    onError?.(error);
+  })
+);
+
+export const saveMandalaPath = async (familyCode, path, value) => {
+  try {
+    await set(ref(db, `${mandalaRoot(familyCode)}/${path}`), value);
+    return true;
+  } catch (e) {
+    console.error('Error guardando mandala en Firebase:', e);
+    return false;
+  }
+};

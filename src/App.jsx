@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Calendar, CheckSquare, ListTodo, Sparkles, Home, Plus, Check, Trophy, Briefcase, Clock, DollarSign, Star, X, Trash2, Edit2, Repeat, History as HistoryIcon, Lock, Eye, RotateCcw, ChevronRight, ChevronLeft, Users, Baby, HeartHandshake, Settings as SettingsIcon, Award, Cloud, CloudOff, Copy, Share2, KeyRound, Wifi, PawPrint, Wand2, UtensilsCrossed, PieChart, Sun, Moon, Sunrise, LayoutGrid, Table, Gift, Flame, Crown } from 'lucide-react';
+import { Calendar, CheckSquare, ListTodo, Sparkles, Home, Plus, Check, Trophy, Briefcase, Clock, DollarSign, Star, X, Trash2, Edit2, Repeat, History as HistoryIcon, Lock, Eye, RotateCcw, ChevronRight, ChevronLeft, Users, Baby, HeartHandshake, Settings as SettingsIcon, Award, Cloud, CloudOff, Copy, Share2, KeyRound, Wifi, PawPrint, Wand2, UtensilsCrossed, PieChart, Sun, Moon, Sunrise, LayoutGrid, Table, Gift, Flame, Crown, Target } from 'lucide-react';
 import {
   DAYS_ES, DAYS_FULL, MONTHS, MONTHS_SHORT, PALETTE, DEFAULT_BONUS_PCT,
   PET_TYPES, getPetEmoji, getPetTypeLabel, ROUTINE_TEMPLATES,
@@ -18,6 +18,7 @@ import {
   itemAppliesTo, itemMembers, isSharedItem, getRoutineTimeOfDay,
 } from './lib.js';
 import { generateFamilyCode, subscribeFamilyData, saveFamilyData, checkFamilyCodeExists } from './firebase.js';
+import MandalaTab from './mandala/MandalaTab.jsx';
 
 export default function App() {
   const [familyCode, setFamilyCode] = useState(() => loadState(FAMILY_CODE_KEY, null));
@@ -1213,7 +1214,7 @@ const toggleRoutine = (kid, itemId, e) => {
           </div>
         </div>
 
-        <div className="view-bar">
+        {activeTab !== 'mandala' && <div className="view-bar">
           <Eye size={14} color="#8A7560" />
           <span style={{ fontSize: '12px', color: '#8A7560', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: '4px' }}>Ver:</span>
           <button onClick={() => setViewFilter('all')} className="pill" style={{ background: viewFilter === 'all' ? '#3D2E1F' : 'white', color: viewFilter === 'all' ? '#FDFAF3' : '#3D2E1F', border: viewFilter === 'all' ? 'none' : '1px solid #D4C5B0', cursor: 'pointer', fontFamily: 'inherit', padding: '6px 14px', fontWeight: 600 }}>Todo</button>
@@ -1223,7 +1224,7 @@ const toggleRoutine = (kid, itemId, e) => {
               {m.name}
             </button>
           ))}
-        </div>
+        </div>}
 
         <div className="main-content">
           {activeTab === 'today'    && <TodayView family={family} kidKeys={kidKeys} events={filterByView(todaysEvents, e => e.who)} tasks={filterTasksByView(todaysTasksExpanded)} points={points} streaks={streaks} toggleTask={toggleTask} />}
@@ -1235,6 +1236,8 @@ const toggleRoutine = (kid, itemId, e) => {
           {activeTab === 'rewards'  && <RewardsView family={family} kidKeys={kidKeys} rewards={rewards} rewardClaims={rewardClaims} points={points} money={money} isAdmin={isAdmin} setModal={setModal} requestRewardClaim={requestRewardClaim} approveClaim={approveClaim} rejectClaim={rejectClaim} />}
           {activeTab === 'lists'    && <ListsView lists={lists} toggleListItem={toggleListItem} deleteListItem={deleteListItem} clearCompletedItems={clearCompletedItems} isAdmin={isAdmin} setModal={setModal} />}
           {activeTab === 'history'  && <HistoryView family={family} kidKeys={kidKeys} history={history} tasks={tasks} bigJobs={bigJobs} routines={routines} rewards={rewards} streaks={streaks} viewFilter={viewFilter} />}
+          {activeTab === 'mandala'  && isAdmin && <MandalaTab familyCode={familyCode} adults={familyConfig.adults} activeUser={activeUser} />}
+          {activeTab === 'mandala'  && !isAdmin && <div className="card">El mandala es de los adultos. Tocá tu inicial arriba para entrar.</div>}
         </div>
       </div>
 
@@ -1249,6 +1252,7 @@ const toggleRoutine = (kid, itemId, e) => {
           { id: 'meals', label: 'Menú', icon: UtensilsCrossed },
           { id: 'lists', label: 'Listas', icon: ListTodo },
           { id: 'history', label: 'Historial', icon: HistoryIcon },
+          ...(isAdmin ? [{ id: 'mandala', label: 'Mandala', icon: Target }] : []),
         ].map(tab => {
           const Icon = tab.icon;
           return (
@@ -1404,7 +1408,7 @@ function MainStyles() {
       @media (max-width: 1280px) { .clock { font-size: 42px; } .logo-text, .logo-symbol { font-size: 22px; } .header-row { padding: 16px 24px 12px; gap: 16px; } .view-bar { padding: 0 24px 12px; } .main-content { padding: 0 24px 110px; } }
       @media (max-width: 1024px) { .clock { font-size: 38px; } .date-text { font-size: 14px; } .logo-text, .logo-symbol { font-size: 20px; } .header-row { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-items: start; gap: 12px; padding: 14px 20px 10px; } .header-row > .header-left { grid-column: 1; grid-row: 1; } .header-row > .header-right { grid-column: 2; grid-row: 1; } .header-row > .header-center { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0; margin-top: 4px; } .view-bar { padding: 0 20px 12px; } .main-content { padding: 0 20px 100px; } .tab-btn { padding: 8px 10px; font-size: 11px; min-width: 52px; } }
       @media (max-width: 900px) { .clock { font-size: 34px; } .header-row { grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 8px; padding: 12px 16px 8px; } .header-row > .header-left, .header-row > .header-right { grid-column: 1; justify-self: stretch; } .header-row > .header-center { grid-column: 1; grid-row: 1; justify-self: center; margin-bottom: 2px; } .header-row > .header-left { grid-row: 2; } .header-row > .header-right { grid-row: 3; display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; } .view-bar { padding: 0 16px 10px; gap: 6px; } .main-content { padding: 0 16px 96px; } .card { padding: 18px; border-radius: 18px; } .tab-btn span { font-size: 10px; } }
-      @media (max-width: 500px) { .clock { font-size: 30px; } .date-text { font-size: 13px; } .logo-text, .logo-symbol { font-size: 18px; } .header-row { padding: 10px 12px 6px; } .view-bar { padding: 0 12px 8px; gap: 5px; } .view-bar .pill { padding: 5px 10px !important; font-size: 11px; } .main-content { padding: 0 12px 90px; } .card { padding: 14px; border-radius: 16px; } .bottom-nav { padding: 8px 4px; gap: 0; } .tab-btn { padding: 6px 2px; min-width: 0; flex: 1; } .tab-btn span { font-size: 9px; } .modal-box { padding: 20px; border-radius: 18px; } .pin-input { width: 160px; height: 60px; font-size: 26px; } .user-switcher button { width: 32px; height: 32px; font-size: 12px; } .avatar { width: 32px; height: 32px; font-size: 13px; } .table-cell-circle { width: 32px; height: 32px; font-size: 12px; } }
+      @media (max-width: 500px) { .clock { font-size: 30px; } .date-text { font-size: 13px; } .logo-text, .logo-symbol { font-size: 18px; } .header-row { padding: 10px 12px 6px; } .view-bar { padding: 0 12px 8px; gap: 5px; } .view-bar .pill { padding: 5px 10px !important; font-size: 11px; } .main-content { padding: 0 12px 140px; } .card { padding: 14px; border-radius: 16px; } .bottom-nav { padding: 6px 4px; gap: 0; } .tab-btn { padding: 6px 2px; min-width: 0; flex: 0 0 20%; } .tab-btn span { font-size: 11px; } .modal-box { padding: 20px; border-radius: 18px; } .pin-input { width: 160px; height: 60px; font-size: 26px; } .user-switcher button { width: 32px; height: 32px; font-size: 12px; } .avatar { width: 32px; height: 32px; font-size: 13px; } .table-cell-circle { width: 32px; height: 32px; font-size: 12px; } }
     `}</style>
   );
 }
